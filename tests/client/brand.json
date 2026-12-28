@@ -1,0 +1,12 @@
+{
+	"name": "Bar & <Grill>",
+	"product": "Light show",
+	"home": "https://example.com/?a=1&b=2",
+	"logo": "mark.svg",
+	"theme": { "background": "#fbfaf4", "text": "#14213d", "accent": "#a3195b", "display": "House" },
+	"fonts": [{ "id": "house", "name": "House", "file": "house.woff2", "style": "700" }, "poster"],
+	"palettes": [{ "id": "house", "name": "House", "lines": "#ffffff", "light": "#200a14", "haze": "#1d4ed8" }, "moon"],
+	"scenes": [{ "id": "embers", "name": "Sparks", "shapes": ["mark.svg"] }, "weave"],
+	"start": { "text": "Doors at 9", "bars": 0, "glow": 0.5 },
+	"logos": ["sponsors/one.svg", "sponsors/two.svg"]
+}
