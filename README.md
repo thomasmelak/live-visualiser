@@ -1,2 +1,75 @@
-# live-visualiser
-Live music visualiser with a projector window, ready to carry any brand
+# Live visualiser
+
+Listens to the room through a microphone or an audio interface and draws scenes in time with the music: controls on one screen, the picture on the projector. Every client gets a build of their own, with their name, logo, colours, typefaces and scenes. The result is a folder of static files with no server behind it. Nothing that is heard, typed or uploaded leaves the laptop.
+
+```sh
+npm install
+npm run dev -- eclipse     # http://localhost:4173, builds again when something changes
+npm run build              # every client, into dist/<client>/
+npm run build -- eclipse   # just this one
+npm test                   # needs a browser: npx playwright install chromium
+```
+
+## A new client
+
+1. Make a folder `brands/<client>/`. Its name becomes part of the address and of what the browser remembers, so use small letters, digits and dashes.
+2. Put a `brand.json` in it. Only `name` has to be there; everything else has a neutral default. Files are named relative to the folder.
+3. `npm run dev -- <client>` to look at it. A mistake in the file stops the build with a message that says what is wrong.
+4. `npm run stills -- <client>` draws the small scene pictures in the client's own colours.
+
+```json
+{
+	"name": "Harbour Club",
+	"product": "Visuals",
+	"home": "https://example.com",
+	"logo": "logo.svg",
+	"icon": "icon.svg",
+	"theme": { "background": "#0d1420", "text": "#f2f5f9", "accent": "#ffb454", "display": "House" },
+	"fonts": [{ "id": "house", "name": "House", "file": "house.woff2" }, "poster", "serif"],
+	"palettes": [{ "id": "harbour", "name": "Harbour", "lines": "#ffffff", "light": "#ffb454", "haze": "#1d6fd8" }, "moon"],
+	"scenes": ["totality", { "id": "embers", "name": "Sparks", "shapes": ["sun", "logo.svg"] }, "mandelbrot"],
+	"start": { "text": "Harbour Club", "bars": 32 },
+	"logos": ["sponsors/one.svg"]
+}
+```
+
+| Field | What it does |
+| --- | --- |
+| `name`, `product` | The name at the top of the controls, and what the client calls the visualiser |
+| `title`, `description` | For the browser tab and for search results. Made from the name if left out |
+| `home` | Where the name links to |
+| `logo`, `icon` | A picture in place of the name, and the icon in the browser tab |
+| `theme` | `background`, `text` and `accent` of the controls, light or dark. `display` and `body` name the typefaces of the headings and the rest |
+| `scenes` | Which scenes there are, in this order. An entry is an id, or an object that also changes the `name` and the `line` that describes it |
+| `shapes` (in `embers`) | What the sparks gather into, one after another: `sun`, `tree`, a picture such as the client's logo, or a `.points` file |
+| `palettes` | The colours to choose from: ready ones by id, or the client's own `lines`, `light` and `haze`, with `dark` for the background if it should not be worked out. Colours too dark to see on a projector are made brighter in the same hue |
+| `fonts` | The typefaces for the text on screen: ready ones by id, or a `file` with a `name` and a `style` such as `700` or `italic 400` |
+| `start` | How the controls stand the first time: `scene`, `palette`, `font`, `text`, `bars` between scenes (0, 16, 32 or 64), `reaction`, `movement`, `glow`, `trails` |
+| `logos` | Sponsor logos that are on screen from the start |
+
+The ready scenes, palettes and typefaces are in `src/ready.js`. A `.points` file is a 3D model as a cloud of points: x, y and z as 16-bit whole numbers, little-endian, where 32000 is half the model's length along x. `brands/eclipse/van.points` has 12,000 of them.
+
+## Putting it online
+
+`dist/<client>/` can go on any static host, at the root of an address or in a folder. The address has to be `https`, or the browser will not give access to the microphone. On hosts that build from the repository, make one project per client with `npm run build -- <client>` as the build command and `dist/<client>` as the output folder.
+
+## Running a show
+
+- Keys, in either window: `1` to `9` scenes, `Space` drop (hold it to stay there), `B` blackout, `T` tap tempo, `N` primary text, `F` full screen.
+- Text and logos reach the projector when Update is clicked, never while they are being typed or dragged.
+- "Play demo track" runs through a groove, a breakdown, a riser and a drop, for trying it without a DJ.
+- Settings and logos are kept in the browser, separately for each client.
+
+## How it works
+
+- `listener.js`: loudness per band, every new sound, kicks and hats, and tempo. Each band is measured between its own recent quietest and loudest moments, so a laptop microphone and a limited booth feed both fill the range.
+- `structure.js`: whether music is playing at all, and where in the track it is: groove, breakdown, riser or drop. It learns how much bass this record's kick has, so bass notes in a breakdown are not taken for the drop.
+- `story.js`: turns that into the numbers the scenes move by. All movement runs on the music's own clock, so a scene stands still when the music stops. In a breakdown the moon leaves the sun, a riser slides it back, and it reaches totality on the drop.
+- `scenes.js` with `shapes.js` and `nature.js`: the scenes, in plain WebGL2. The primary text belongs to each one: it stands in the lake, is cut from the valley's contour lines, is woven into the cloth, or is made of sparks. A breakdown takes it apart and the drop brings it back.
+- `mandelbrot.js` and `dive.js`: an endless fall into the Mandelbrot set. `dive.js` picks a small copy of the set at random, falls to its edge, and carries on as if the copy were the whole set, which it is a likeness of, so no two dives are the same and none ever ends. The contour lines are strings, each plucked by its own part of the sound, and a drop only speeds up the camera. A frame only works out the rings of the picture that are new.
+- `renderer.js` and `stage.js`: one frame, and the pace they are drawn at. A slow machine draws the scenes with fewer pixels and scales them up smoothly. While no music plays and nothing is being changed, nothing is drawn at all.
+- `logos.js`, `texts.js`, `logo-layer.js`, `handles.js`: sponsor logos and extra lines of text, drawn over the picture at the screen's own resolution.
+- `desk.js` and `screen.js`: the controls and the projector window, which reads the controls window directly.
+- `brand.js` is all that the pages know about the client. `tools/brand.mjs` reads and checks the client's folder, `build.mjs` puts the result into the pages.
+
+The typefaces come from the `@fontsource` packages under the SIL Open Font License and are served with the pages, licences included.
