@@ -16,6 +16,8 @@ for (const id of ids.length ? ids : listBrands()) {
 			import { createRenderer, DEFAULTS } from './src/renderer.js';
 			import { createPretend } from './src/pretend.js';
 			import { createDive } from './src/dive.js';
+			import { createFlight } from './src/flight.js';
+			const seeded = (n) => () => (n += 0.618) % 1; // always the same way in
 			window.draw = async () => {
 				const canvas = document.createElement('canvas'), R = createRenderer(canvas, { small: true }), small = document.createElement('canvas');
 				R.size(1024, 576);
@@ -28,8 +30,9 @@ for (const id of ids.length ? ids : listBrands()) {
 					await scene.ready;
 					scene.show?.(s.shapes.find((x) => x.includes('/')) ?? s.shapes[0]); // the brand's own shape, if it has one
 					music.skip(s.id === 'embers' ? 11 : 9.25);
-					if (s.id === 'mandelbrot') Object.assign(music.frame, { dive: -1, way: createDive((() => { let n = 0; return () => (n += 0.618) % 1; })()) }); // always the same way in
-					for (let i = 0; i < (s.needs ? 120 : 3) || scene.busy; i++) R.render(music.step(1 / 60), { ...DEFAULTS, word: '', scene: s.id }, i ? 1 / 60 : 2);
+					if (s.id === 'mandelbrot') Object.assign(music.frame, { dive: -1, way: createDive(seeded(0)) });
+					if (s.id === 'mandelbulb') music.frame.flight = createFlight(seeded(0.2));
+					for (let i = 0; i < (s.needs ? 120 : 3) || scene.busy; i++) R.render(s.steady ? music.frame : music.step(1 / 60), { ...DEFAULTS, word: '', scene: s.id }, i ? 1 / 60 : 2);
 					g.drawImage(canvas, 0, 0, 384, 216);
 					out[s.id] = small.toDataURL('image/webp', 0.7).split(',')[1];
 				}

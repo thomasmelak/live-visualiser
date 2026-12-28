@@ -5,7 +5,8 @@ export const SCENES = {
 	rift: { name: 'Rift', line: 'Flying down a valley, its hills made of sound' },
 	weave: { name: 'Weave', line: 'Woven cloth, every ring stepping to its own sound' },
 	embers: { name: 'Embers', line: 'Sparks that gather into shapes', shapes: ['sun', 'tree'] },
-	mandelbrot: { name: 'Mandelbrot', line: 'An endless fall, its lines plucked like strings' }
+	mandelbrot: { name: 'Mandelbrot', line: 'An endless fall, its lines plucked like strings' },
+	mandelbulb: { name: 'Mandelbulb', line: 'The same set in 3D, its folds glowing with the sound' }
 };
 /** Shapes the sparks of Embers know by themselves. A brand can add files of its own. */
 export const SHAPES = ['sun', 'tree'];

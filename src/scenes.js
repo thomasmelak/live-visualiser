@@ -1,5 +1,5 @@
-// The scenes. Four are about the same place: an eclipse, a lake in the Rift, and the camp beside it. The fifth, in
-// mandelbrot.js, is pure mathematics. The brand decides which of them there are, in which order, and what they are called.
+// The scenes. Four are about the same place: an eclipse, a lake in the Rift, and the camp beside it. The last two, in
+// mandelbrot.js and mandelbulb.js, are pure mathematics. The brand decides which of them there are, in which order, and what they are called.
 import brand from './brand.js';
 import { COMMON } from './common.glsl.js';
 import { QUAD } from './gl.js';
@@ -7,6 +7,7 @@ import { paintShore } from './nature.js';
 import { sun, tree, fromFile } from './shapes.js';
 import { wordPoints } from './word.js';
 import { mandelbrot } from './mandelbrot.js';
+import { mandelbulb } from './mandelbulb.js';
 
 /** A scene that is one full-screen shader. */
 function painted(G, fs, extra = () => ({})) {
@@ -611,6 +612,7 @@ const MAKE = {
 	rift: { make: rift },
 	weave: { make: weave },
 	embers: { needs: 'float', make: (G, _, { shapes }) => embers(G, shapes) },
-	mandelbrot: { steady: true, make: mandelbrot }
+	mandelbrot: { steady: true, make: mandelbrot },
+	mandelbulb: { steady: true, make: mandelbulb }
 };
 export const SCENES = brand.scenes.map((s) => ({ ...s, ...MAKE[s.id] }));

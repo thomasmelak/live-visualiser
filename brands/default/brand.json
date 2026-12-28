@@ -1,6 +1,6 @@
 {
 	"name": "Live Visualiser",
 	"icon": "icon.svg",
-	"scenes": ["totality", "rift", "weave", { "id": "embers", "shapes": ["sun", "icon.svg", "sun", "tree"] }, "mandelbrot"],
+	"scenes": ["totality", "rift", "weave", { "id": "embers", "shapes": ["sun", "icon.svg", "sun", "tree"] }, "mandelbrot", "mandelbulb"],
 	"palettes": ["moon", "gold", "ember", "floor"]
 }
