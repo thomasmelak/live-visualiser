@@ -1,0 +1,40 @@
+# Checks every change, then puts each brand online: main at its own address, a pull request at a preview address.
+name: Publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      - run: node --test tests/brand.test.mjs tests/dive.test.mjs tests/flight.test.mjs
+      - run: npm run build
+      - name: Publish to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: node tools/publish.mjs --branch "$BRANCH"
+      - name: No access to Cloudflare yet
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::Not published, because the secret CLOUDFLARE_API_TOKEN is not set."
