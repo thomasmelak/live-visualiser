@@ -1,0 +1,29 @@
+{
+	"name": "live-visualiser",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Live music visualiser with a projector window, ready to carry any brand",
+	"type": "module",
+	"scripts": {
+		"dev": "node build.mjs --serve",
+		"build": "node build.mjs",
+		"stills": "node tools/scene-stills.mjs",
+		"test": "node --test tests/"
+	},
+	"engines": { "node": ">=22" },
+	"devDependencies": {
+		"@fontsource-variable/inter-tight": "^6.0.1",
+		"@fontsource-variable/unbounded": "^6.0.1",
+		"@fontsource/anton": "^6.0.1",
+		"@fontsource/dela-gothic-one": "^6.0.0",
+		"@fontsource/instrument-serif": "^6.0.0",
+		"@fontsource/michroma": "^6.0.1",
+		"@fontsource/noto-sans-ethiopic": "^6.0.0",
+		"@fontsource/noto-serif-ethiopic": "^6.0.0",
+		"@fontsource/pirata-one": "^6.0.0",
+		"@fontsource/silkscreen": "^6.0.0",
+		"@fontsource/syne": "^6.0.0",
+		"esbuild": "^0.28.2",
+		"playwright": "^1.63.0"
+	}
+}

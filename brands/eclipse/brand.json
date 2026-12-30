@@ -1,0 +1,23 @@
+{
+	"name": "ECLIPSE",
+	"product": "Visualiser",
+	"title": "Eclipse visualiser",
+	"description": "Live visuals for the Eclipse festival. Six scenes follow the music through a microphone and play on a projector, with your own text and sponsor logos.",
+	"home": "https://thomasmelak.github.io/eclipse/",
+	"icon": "icon.svg",
+	"theme": {
+		"background": "#0b0b0a",
+		"text": "#ece6d9",
+		"accent": "#e3bf7a",
+		"display": "Unbounded"
+	},
+	"scenes": [
+		{ "id": "totality", "line": "The eclipse over the lake, from camp" },
+		{ "id": "rift", "line": "Flying down the valley, hills made of sound" },
+		{ "id": "weave", "line": "Tibeb cloth, every ring stepping to its own sound" },
+		{ "id": "embers", "line": "Sparks that build the van, the acacia, the sun", "shapes": ["sun", "van.points", "sun", "tree"] },
+		"mandelbrot",
+		"mandelbulb"
+	],
+	"palettes": [{ "id": "gold", "name": "Totality" }, "ember", "moon", "floor"]
+}
