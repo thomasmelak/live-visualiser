@@ -1,4 +1,5 @@
-# Checks every change, then puts each brand online: main at its own address, a pull request at a preview address.
+# Checks every change. What is on main then goes online with GitHub Pages: the default brand at the site's own address,
+# every client in a folder of their own.
 name: Publish
 on:
   push:
@@ -14,13 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      BRANCH: ${{ github.head_ref || github.ref_name }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -30,11 +27,31 @@ jobs:
       - run: npm ci
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
-      - run: node --test tests/brand.test.mjs tests/dive.test.mjs tests/flight.test.mjs
+      - run: node --test tests/brand.test.mjs tests/dive.test.mjs tests/plunge.test.mjs
       - run: npm run build
-      - name: Publish to Cloudflare Pages
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: node tools/publish.mjs --branch "$BRANCH"
-      - name: No access to Cloudflare yet
-        if: env.CLOUDFLARE_API_TOKEN == ''
-        run: echo "::notice::Not published, because the secret CLOUDFLARE_API_TOKEN is not set."
+      - name: Put the clients together in one site
+        run: |
+          mv dist/default site
+          for client in dist/*/; do
+            test ! -e "site/$(basename "$client")" || { echo "::error::A client cannot be called $(basename "$client"): the default brand has a folder of that name."; exit 1; }
+            mv "$client" site/
+          done
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

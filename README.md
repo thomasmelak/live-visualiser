@@ -51,7 +51,7 @@ The ready scenes, palettes and typefaces are in `src/ready.js`. A `.points` file
 
 ## Putting it online
 
-`.github/workflows/publish.yml` checks every change and then puts each client on Cloudflare Pages, in a project of its own: `live-visualiser` for the default brand, `live-visualiser-<client>` for the others. A new folder in `brands/` gets its project by itself. What is on `main` goes to the client's address, a pull request to a preview address, both listed in the summary of the run. It needs one repository secret, `CLOUDFLARE_API_TOKEN`, a token that may edit Cloudflare Pages, and `CLOUDFLARE_ACCOUNT_ID` too if that token can reach several accounts. A client's own domain is added to its project in Cloudflare.
+`.github/workflows/publish.yml` checks every change and puts what is on `main` on GitHub Pages: the default brand at https://thomasmelak.github.io/live-visualiser/ and every other client in a folder of their own, such as https://thomasmelak.github.io/live-visualiser/eclipse/. A new folder in `brands/` goes online by itself.
 
 `dist/<client>/` can also go on any other static host, at the root of an address or in a folder. The address has to be `https`, or the browser will not give access to the microphone.
 
